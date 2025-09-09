@@ -1,0 +1,165 @@
+import random
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import get_user_model
+from django.shortcuts import render
+from django.core.mail import send_mail
+from django.conf import settings
+import pyotp
+import time
+
+
+User = get_user_model()
+
+
+def home(request):
+    return render(request, "home.html")
+
+
+def login_page(request):
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        if not username or not password:
+            messages.error(request, "Both username and password are required")
+            return redirect("/login/")
+
+        user = authenticate(request, username=username, password=password)
+
+        if user is None:
+            messages.error(request, "Invalid username or password")
+            return redirect("/login/")
+        else:
+            login(request, user)
+            return redirect("/home/")
+
+    return render(request, "login.html")
+
+
+# def signup_page(request):
+#     if request.method == "POST":
+#         firstname = request.POST.get("firstname")
+#         lastname = request.POST.get("lastname")
+#         email = request.POST.get("username")
+#         password = request.POST.get("password")
+
+#         otp = random.randint(100000, 999999)
+
+#         request.session["signup_data"] = {
+#             "firstname": firstname,
+#             "lastname": lastname,
+#             "email": email,
+#             "password": password,
+#             "otp": str(otp)
+#         }
+
+#         subject = "Your OTP Verification Code"
+#         message = f"Hi {firstname},\n\nYour OTP is {otp}. It is valid for 10 minutes."
+#         from_email = settings.EMAIL_HOST_USER
+#         send_mail(subject, message, from_email, [email])
+
+#         messages.info(request, "OTP sent to your email. Please verify.")
+#         return redirect("verify_otp")
+
+#     return render(request, "signup.html")
+
+import pyotp
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib import messages
+from django.shortcuts import redirect, render
+
+def signup_page(request):
+    if request.method == "POST":
+        firstname = request.POST.get("firstname")
+        lastname = request.POST.get("lastname")
+        email = request.POST.get("username")
+        password = request.POST.get("password")
+
+        secret = pyotp.random_base32() 
+
+        totp = pyotp.TOTP(secret)
+
+        otp = totp.now()
+
+        request.session["signup_data"] = {
+            "firstname": firstname,
+            "lastname": lastname,
+            "email": email,
+            "password": password,
+            "secret": secret  
+        }
+
+        subject = "Your OTP Verification Code"
+        message = f"Hi {firstname},\n\nYour OTP is {otp}. It is valid for 30 seconds."
+        from_email = settings.EMAIL_HOST_USER
+        send_mail(subject, message, from_email, [email])
+
+        messages.info(request, "OTP sent to your email. Please verify.")
+        return redirect("verify_otp")
+
+    return render(request, "signup.html")
+
+
+def verify_otp(request):
+    if request.method == "POST":
+        entered_otp = request.POST.get("otp")
+        signup_data = request.session.get("signup_data")
+
+        if not signup_data:
+            messages.error(request, "Session expired. Please sign up again.")
+            return redirect("signup_page")
+
+        secret = signup_data["secret"]
+        totp = pyotp.TOTP(secret)
+
+        if totp.verify(entered_otp, valid_window=2):  
+            user = User.objects.create_user(
+                username=signup_data["email"],
+                first_name=signup_data["firstname"],
+                last_name=signup_data["lastname"],
+                email=signup_data["email"],
+                password=signup_data["password"]
+            )
+            user.save()
+
+            del request.session["signup_data"]
+
+            messages.success(request, "Signup successful! You can now login.")
+            return redirect("login_page")
+        else:
+            messages.error(request, "Invalid or expired OTP. Please try again.")
+            return redirect("verify_otp")
+
+    return render(request, "verify_otp.html")
+ 
+    
+
+
+
+def logout_view(request):
+    logout(request)
+    messages.success(request, "You have been logged out successfully!")
+    return redirect(request, '/login/')
+
+
+def edited_info(request):
+    return render(request, 'show_edited_info.py')
+
+
+def edit_details(request):
+    if request.method == 'POST':
+        dob = request.POST.get('dob')
+        adhar = request.POST.get('adhar')
+        request.session['dob'] = dob
+        request.session['adhar'] = adhar
+        return render(request, 'edited_info.html', {'dob': dob, 'adhar': adhar})
+    return render(request, 'edit_details.html')
+
+
+def show_user_info(request):
+    dob = request.session.get('dob')
+    adhar = request.session.get('adhar')
+    return render(request, 'edited_info.html', {'dob': dob, 'adhar': adhar})

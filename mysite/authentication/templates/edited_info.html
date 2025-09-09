@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Submitted Details</title>
+</head>
+<body>
+<h2>Your Submitted Details</h2>
+<p><strong>Date of Birth:</strong> {{ request.session.dob }}</p>
+<p><strong>Adhar Number:</strong> {{ request.session.adhar }}</p>
+
+<a href="{% url 'edit_details' %}">Edit Again</a>
+</body>
+</html>

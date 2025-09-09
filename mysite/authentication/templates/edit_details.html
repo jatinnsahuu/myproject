@@ -1,0 +1,11 @@
+<form method="post">
+    {% csrf_token %}
+    
+    <label>Date of Birth: </label>
+    <input type="date" name="dob" required><br><br>
+
+    <label>Adhar number: </label>
+    <input type="number" name="adhar" required><br><br>
+
+    <button type="submit">Submit</button>
+</form>
