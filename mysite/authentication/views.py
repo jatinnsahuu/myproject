@@ -1,13 +1,19 @@
-import random
-from django.shortcuts import render, redirect
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth import get_user_model
 from django.shortcuts import render
 from django.core.mail import send_mail
 from django.conf import settings
+from .models import Profile
 import pyotp
-import time
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required
+
 
 
 User = get_user_model()
@@ -47,7 +53,7 @@ def login_page(request):
 
 #         otp = random.randint(100000, 999999)
 
-#         request.session["signup_data"] = {
+#         request.session["signup_data"]={
 #             "firstname": firstname,
 #             "lastname": lastname,
 #             "email": email,
@@ -65,11 +71,6 @@ def login_page(request):
 
 #     return render(request, "signup.html")
 
-import pyotp
-from django.core.mail import send_mail
-from django.conf import settings
-from django.contrib import messages
-from django.shortcuts import redirect, render
 
 def signup_page(request):
     if request.method == "POST":
@@ -136,30 +137,34 @@ def verify_otp(request):
     return render(request, "verify_otp.html")
  
     
-
-
-
 def logout_view(request):
     logout(request)
     messages.success(request, "You have been logged out successfully!")
-    return redirect(request, '/login/')
+    return redirect('login_page')
 
 
-def edited_info(request):
-    return render(request, 'show_edited_info.py')
-
-
+@login_required
 def edit_details(request):
     if request.method == 'POST':
         dob = request.POST.get('dob')
         adhar = request.POST.get('adhar')
-        request.session['dob'] = dob
-        request.session['adhar'] = adhar
-        return render(request, 'edited_info.html', {'dob': dob, 'adhar': adhar})
+        profile, created = Profile.objects.get_or_create(user=request.user)
+        if('image' in request.FILES):
+            profile.image = request.FILES['image']
+        profile.dob = dob
+        profile.adhar = adhar
+        profile.save()
+
+        return redirect('my_profile')
+    
     return render(request, 'edit_details.html')
 
+def my_profile(request):
+    profile, created = Profile.objects.get_or_create(user=request.user)
+    return render(request, 'view_details.html',{'profile':profile})
 
-def show_user_info(request):
+    
+def show_user_info(request): 
     dob = request.session.get('dob')
-    adhar = request.session.get('adhar')
+    adhar = request.session.get('adhar')  
     return render(request, 'edited_info.html', {'dob': dob, 'adhar': adhar})

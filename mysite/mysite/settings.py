@@ -42,7 +42,11 @@ INSTALLED_APPS = [
     'authentication',
     'celery', 'mysite',
     'django_celery_results',
+
 ]
+
+MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
+MEDIA_URL = '/media/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -125,7 +129,7 @@ STATIC_ROOT= os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIR = {
     os.path.join(BASE_DIR, 'public/static')
 }
-MEDIA_ROOT = os.path.join(BASE_DIR, 'public/static')
+MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/media/'
 
 

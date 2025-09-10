@@ -1,23 +1,11 @@
-<html>
-    <head>
-        <title>Homepage</title>
-    </head>
-    <body>
-        <h1>This is the Homepage</h1>
-        <!-- {{request.user}} -->
+<h1>Welcome {{ request.user.first_name }}</h1>
 
-        {% if user.is_authenticated %}
-      <p>Hello, {{ user.firstname }}</p>
-      <p>{{ user.lastname }}</p>
-      <a href="logout">Logout</a>
-    {% else %}
-      <a href="/login/">Login</a>
-    {% endif %}
-     
+{% if user.is_authenticated %}
+    <a href="{% url 'edit_details' %}">Edit Details</a><br>
+    <a href="{% url 'my_profile' %}"><button>My Profile</button></a>
+      <a href="{% url 'logout' %}"><button>Logout</button></a>
 
-      <a href="{% url 'edit_details' %}">
-      <button type="button">Add more details</button>
-      </a>
 
-    </body>
-</html>
+{% else %}
+    <a href="{% url 'login_page' %}">Login</a>
+{% endif %}

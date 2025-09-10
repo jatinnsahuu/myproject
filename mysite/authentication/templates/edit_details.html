@@ -1,4 +1,4 @@
-<form method="post">
+<form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     
     <label>Date of Birth: </label>
@@ -7,5 +7,9 @@
     <label>Adhar number: </label>
     <input type="number" name="adhar" required><br><br>
 
+    <label>Profile pic: </label>
+    <input type="file" name="image"> <br><br>
+
     <button type="submit">Submit</button>
 </form>
+
