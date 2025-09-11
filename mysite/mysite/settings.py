@@ -33,6 +33,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -44,6 +45,105 @@ INSTALLED_APPS = [
     'django_celery_results',
 
 ]
+
+JAZZMIN_SETTINGS = {
+        "site_title": "Library Admin",
+        "site_header": "Library",
+        "site_brand": "Library",
+        "site_logo": "books/img/logo.png",
+        "login_logo": None,
+
+    "login_logo_dark": None,
+
+    "site_logo_classes": "img-circle",
+
+    "site_icon": None,
+
+    "welcome_sign": "Welcome to the library",
+
+    "copyright": "Acme Library Ltd",
+
+
+    "search_model": ["authentication.CustomUser", "auth.Group"],
+
+    "user_avatar": None,
+
+    "topmenu_links": [
+
+        {"name": "Home",  "url": "admin:index", "permissions": ["auth.view_user"]},
+
+        {"name": "Support", "url": "https://github.com/farridav/django-jazzmin/issues", "new_window": True},
+        {"model": "authentication.CustomUser"},
+
+  
+    ],
+    "usermenu_links": [
+        {"name": "Support", "url": "https://github.com/farridav/django-jazzmin/issues", "new_window": True},
+        {"model": "authentication.CustomUser"}
+    ],
+    # side_menu
+    "show_sidebar": True,
+
+    "navigation_expanded": True,
+
+    "hide_apps": [],
+
+    "hide_models": [],
+
+    # "order_with_respect_to": ["auth", "books", "books.author", "books.book"],
+
+    "custom_links": {
+        "authentication": [
+            {
+                "name": "Manage details",
+                "url": "admin:authentication_customuser_changelist",
+                "icon": "fas fa-users",
+                "permissions": ["authentication.view_customuser"],
+            },
+            {
+                "name": "More Details",
+                "url": "admin:authentication_moredetails_changelist",
+                "icon": "fas fa-id-card",
+                "permissions": ["authentication.view_moredetails"],
+            },
+            {
+                "name": "Support",
+                "url": "https://github.com/farridav/django-jazzmin/issues",
+                "icon": "fas fa-life-ring",
+                "new_window": True,
+            },
+        ]
+    },
+
+    "icons": {
+        "authentication": "fas fa-users-cog",          
+        "authentication.customuser": "fas fa-user",   
+        "authentication.moredetails": "fas fa-id-card",
+    },
+    "related_modal_active": False,
+    "custom_css": None,
+    "custom_js": None,
+    "use_google_fonts_cdn": True,
+    "show_ui_builder": False,
+
+    # change_view
+    "changeform_format": "horizontal_tabs",
+    "changeform_format_overrides": {"authentication.CustomUser": "collapsible", "auth.group": "vertical_tabs"},
+    'language_chooser':True,
+
+    "changeform_format": "horizontal_tabs",
+    "changeform_format_overrides":  {
+    "authentication.customuser": "collapsible",
+    "auth.group": "vertical_tabs"
+},
+
+
+}
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'django-db'
+CELERY_TIMEZONE = 'UTC'
+
 
 MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
@@ -125,10 +225,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT= os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIR = {
-    os.path.join(BASE_DIR, 'public/static')
-}
+# STATIC_ROOT= os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
 MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/media/'
 
@@ -157,3 +257,6 @@ CELERY_TIMEZONE = 'UTC'
 CELERY_BROKER_URL = 'sqla+sqlite:///celerydb.sqlite'
 
 CELERY_RESULT_BACKEND = 'django-db'
+
+LOGIN_URL = "login"
+
