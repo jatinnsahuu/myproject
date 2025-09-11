@@ -156,7 +156,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-
+    'authentication.middleware.AutoLogoutMiddleware',
+    'authentication.middleware.RequestCountMiddleware',
+    
 ]
 
 ROOT_URLCONF = 'mysite.urls'
@@ -190,7 +192,7 @@ DATABASES = {
 }
 
 
-# Password validation
+# Password validation   
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -258,5 +260,7 @@ CELERY_BROKER_URL = 'sqla+sqlite:///celerydb.sqlite'
 
 CELERY_RESULT_BACKEND = 'django-db'
 
-LOGIN_URL = "login"
+LOGIN_URL = "/login/"
+
+AUTO_LOGOUT_DELAY = 30
 

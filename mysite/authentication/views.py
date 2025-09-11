@@ -281,6 +281,9 @@ class EditDetailsView(View):
 
 
 class MyProfileView(View):
+    login_url = 'login'
+    redirect_field_name = None
+
     def get(self, request):
         profile, created = Profile.objects.get_or_create(user=request.user)
         return render(request, 'view_details.html',{'profile':profile})

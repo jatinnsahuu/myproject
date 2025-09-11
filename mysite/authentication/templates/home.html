@@ -4,8 +4,8 @@
     <a href="{% url 'edit_details' %}">Edit Details</a><br>
     <a href="{% url 'my_profile' %}"><button>My Profile</button></a>
       <a href="{% url 'logout' %}"><button>Logout</button></a>
-
+      <h2>{{request.Profile.requests_count}}</h2>
 
 {% else %}
-    <a href="{% url 'login_page' %}">Login</a>
+    <a href="{% url 'login' %}">Login</a>
 {% endif %}
